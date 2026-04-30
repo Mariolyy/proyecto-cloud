@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}{{ doc.titulo }} — Repositorio UMSA{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+
+    <div class="mb-3">
+      <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Volver al repositorio
+      </a>
+    </div>
+
+    <div class="card" style="border:none;border-radius:14px;box-shadow:0 4px 20px rgba(0,51,102,.12);">
+      <!-- Cabecera -->
+      <div class="card-header py-4 px-4" style="background:linear-gradient(135deg,#002244,#003366);border-radius:14px 14px 0 0;border-bottom:4px solid #B8860B;">
+        {% if doc.area_tematica %}
+        <span class="badge mb-2" style="background:#B8860B;font-size:.75rem;">{{ doc.area_tematica }}</span>
+        {% endif %}
+        <h4 class="text-white mb-2 fw-bold" style="line-height:1.4;">{{ doc.titulo }}</h4>
+        <div class="d-flex flex-wrap gap-3 text-white-50 small">
+          <span><i class="bi bi-person-fill me-1"></i>{{ doc.autor }}</span>
+          <span><i class="bi bi-calendar3 me-1"></i>{{ doc.anio }}</span>
+          {% if doc.tutor %}
+          <span><i class="bi bi-mortarboard me-1"></i>{{ doc.tutor }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card-body p-4">
+        <div class="row g-4">
+          <!-- Columna principal -->
+          <div class="col-md-8">
+            {% if doc.resumen %}
+            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-card-text me-2"></i>Resumen</h6>
+            <p class="text-secondary" style="line-height:1.75;text-align:justify;">{{ doc.resumen }}</p>
+            <hr/>
+            {% endif %}
+
+            {% if doc.palabras_clave %}
+            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-tags me-2"></i>Palabras clave</h6>
+            <div class="mb-3">
+              {% for kw in doc.palabras_clave.split(',') %}
+              <span class="badge me-1 mb-1" style="background:#EBF2FF;color:#003366;border:1px solid #c3d8f5;font-size:.8rem;font-weight:500;">
+                {{ kw.strip() }}
+              </span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Columna metadatos -->
+          <div class="col-md-4">
+            <div class="card border-0 p-3" style="background:#f8faff;border-radius:10px;">
+              <h6 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle me-2"></i>Ficha técnica</h6>
+              <table class="table table-sm table-borderless mb-0" style="font-size:.85rem;">
+                <tr>
+                  <td class="text-muted fw-semibold" style="width:45%;">Autor</td>
+                  <td>{{ doc.autor }}</td>
+                </tr>
+                {% if doc.tutor %}
+                <tr>
+                  <td class="text-muted fw-semibold">Tutor</td>
+                  <td>{{ doc.tutor }}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                  <td class="text-muted fw-semibold">Año</td>
+                  <td>{{ doc.anio }}</td>
+                </tr>
+                {% if doc.area_tematica %}
+                <tr>
+                  <td class="text-muted fw-semibold">Área</td>
+                  <td>{{ doc.area_tematica }}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                  <td class="text-muted fw-semibold">Tamaño</td>
+                  <td>{{ doc.tamano_legible }}</td>
+                </tr>
+                <tr>
+                  <td class="text-muted fw-semibold">Descargas</td>
+                  <td>{{ doc.descargas }}</td>
+                </tr>
+                <tr>
+                  <td class="text-muted fw-semibold">Publicado</td>
+                  <td>{{ doc.subido_en.strftime('%d/%m/%Y') if doc.subido_en else '—' }}</td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="d-grid gap-2 mt-3">
+              <a href="{{ url_for('descargar', doc_id=doc.id) }}" class="btn btn-umsa">
+                <i class="bi bi-download me-2"></i>Descargar PDF
+              </a>
+              {% if current_user.es_admin %}
+              <form method="POST" action="{{ url_for('eliminar', doc_id=doc.id) }}"
+                    onsubmit="return confirm('¿Eliminar este documento? Esta acción no se puede deshacer.')">
+                <button type="submit" class="btn btn-outline-danger w-100 btn-sm">
+                  <i class="bi bi-trash me-1"></i>Eliminar documento
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

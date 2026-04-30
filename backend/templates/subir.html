@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Subir Documento — Repositorio UMSA{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <div class="page-header">
+      <h4><i class="bi bi-cloud-upload me-2" style="color:#B8860B;"></i>Subir nuevo documento</h4>
+      <small>Solo los administradores pueden agregar documentos al repositorio.</small>
+    </div>
+
+    <div class="card" style="border:none;border-radius:14px;box-shadow:0 4px 20px rgba(0,51,102,.1);">
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('subir') }}" enctype="multipart/form-data" id="formSubir">
+
+          <div class="row g-3">
+            <!-- Título -->
+            <div class="col-12">
+              <label class="form-label fw-bold text-primary small">
+                <i class="bi bi-card-heading me-1"></i>Título del documento <span class="text-danger">*</span>
+              </label>
+              <input type="text" name="titulo" class="form-control" required
+                     placeholder="Ej: Sistema de Gestión de Inventarios para PyMEs en Bolivia"/>
+            </div>
+
+            <!-- Autor -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold text-primary small">
+                <i class="bi bi-person me-1"></i>Autor(es) <span class="text-danger">*</span>
+              </label>
+              <input type="text" name="autor" class="form-control" required
+                     placeholder="Apellido, Nombre · Apellido, Nombre"/>
+            </div>
+
+            <!-- Tutor -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold text-primary small">
+                <i class="bi bi-mortarboard me-1"></i>Tutor / Asesor
+              </label>
+              <input type="text" name="tutor" class="form-control"
+                     placeholder="Ej: Dr. García Flores, Roberto"/>
+            </div>
+
+            <!-- Año -->
+            <div class="col-md-4">
+              <label class="form-label fw-bold text-primary small">
+                <i class="bi bi-calendar3 me-1"></i>Año <span class="text-danger">*</span>
+              </label>
+              <input type="number" name="anio" class="form-control" required
+                     min="2000" max="2100" placeholder="2025"/>
+            </div>
+
+            <!-- Área temática -->
+            <div class="col-md-8">
+              <label class="form-label fw-bold text-primary small">
+                <i class="bi bi-diagram-3 me-1"></i>Área temática
+              </label>
+              <input type="text" name="area" class="form-control"
+                     placeholder="Ej: Sistemas de Información, Seguridad Informática, IoT…"/>
+            </div>
+
+            <!-- Palabras clave -->
+            <div class="col-12">
+              <label class="form-label fw-bold text-primary small">
+                <i class="bi bi-tags me-1"></i>Palabras clave
+              </label>
+              <input type="text" name="palabras_clave" class="form-control"
+                     placeholder="Separadas por comas: machine learning, redes neuronales, python"/>
+            </div>
+
+            <!-- Resumen -->
+            <div class="col-12">
+              <label class="form-label fw-bold text-primary small">
+                <i class="bi bi-card-text me-1"></i>Resumen
+              </label>
+              <textarea name="resumen" class="form-control" rows="4"
+                        placeholder="Resumen del trabajo de investigación (máximo 500 palabras)…"></textarea>
+            </div>
+
+            <!-- Archivo -->
+            <div class="col-12">
+              <label class="form-label fw-bold text-primary small">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Archivo PDF <span class="text-danger">*</span>
+              </label>
+              <div class="border rounded p-3 text-center" style="border-style:dashed!important;border-color:#c3d8f5!important;background:#f8faff;cursor:pointer;"
+                   onclick="document.getElementById('archivoInput').click()">
+                <i class="bi bi-cloud-upload" style="font-size:2rem;color:#003366;"></i>
+                <p class="mb-1 mt-1 small fw-semibold text-primary">Haz clic para seleccionar el PDF</p>
+                <p class="text-muted" style="font-size:.75rem;" id="nombreArchivo">Solo archivos PDF · Máximo 50 MB</p>
+              </div>
+              <input type="file" id="archivoInput" name="archivo" accept=".pdf"
+                     class="d-none" required onchange="mostrarNombre(this)"/>
+            </div>
+          </div>
+
+          <hr class="my-4"/>
+          <div class="d-flex gap-3 justify-content-end">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+              <i class="bi bi-x-circle me-1"></i>Cancelar
+            </a>
+            <button type="submit" class="btn btn-umsa px-4" id="btnSubir">
+              <i class="bi bi-cloud-upload me-2"></i>Subir documento
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function mostrarNombre(input) {
+  const label = document.getElementById('nombreArchivo');
+  if (input.files.length > 0) {
+    const f = input.files[0];
+    const mb = (f.size / 1024 / 1024).toFixed(2);
+    label.innerHTML = `<strong class="text-success">${f.name}</strong> (${mb} MB)`;
+  }
+}
+
+document.getElementById('formSubir').addEventListener('submit', function() {
+  const btn = document.getElementById('btnSubir');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Subiendo…';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

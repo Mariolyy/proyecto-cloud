@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% block title %}Repositorio de Tesis — UMSA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <h4><i class="bi bi-archive-fill me-2" style="color:#B8860B;"></i>Repositorio de Tesis y Proyectos de Grado</h4>
+      <small>Carrera de Informática · Universidad Mayor de San Andrés</small>
+    </div>
+    {% if current_user.es_admin %}
+    <a href="{{ url_for('subir') }}" class="btn btn-gold btn-sm px-3">
+      <i class="bi bi-cloud-upload me-1"></i>Subir documento
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- ── Sidebar filtros ── -->
+  <div class="col-lg-3">
+    <div class="card sidebar-card sticky-top" style="top:80px;">
+      <div class="card-header py-2">
+        <i class="bi bi-funnel-fill me-2"></i>Filtros de búsqueda
+      </div>
+      <div class="card-body p-3">
+        <form method="GET" action="{{ url_for('index') }}">
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-secondary">Búsqueda general</label>
+            <input type="text" name="q" class="form-control form-control-sm search-bar"
+                   value="{{ q }}" placeholder="Título, autor, palabras clave…"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-secondary">Área temática</label>
+            <select name="area" class="form-select form-select-sm">
+              <option value="">Todas las áreas</option>
+              {% for a in areas %}
+              <option value="{{ a }}" {% if area == a %}selected{% endif %}>{{ a }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-secondary">Año</label>
+            <select name="anio" class="form-select form-select-sm">
+              <option value="">Todos los años</option>
+              {% for ay in anios %}
+              <option value="{{ ay }}" {% if anio|string == ay|string %}selected{% endif %}>{{ ay }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-umsa btn-sm w-100">
+            <i class="bi bi-search me-1"></i>Buscar
+          </button>
+          {% if q or area or anio %}
+          <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">
+            <i class="bi bi-x-circle me-1"></i>Limpiar filtros
+          </a>
+          {% endif %}
+        </form>
+      </div>
+      <div class="card-footer bg-transparent text-center py-2">
+        <small class="text-muted">
+          <i class="bi bi-file-earmark-text me-1"></i>
+          <strong>{{ total }}</strong> documento{{ 's' if total != 1 else '' }} en total
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Lista de documentos ── -->
+  <div class="col-lg-9">
+    {% if q or area or anio %}
+    <div class="alert alert-info py-2 small mb-3">
+      <i class="bi bi-search me-1"></i>
+      Mostrando <strong>{{ total }}</strong> resultado{{ 's' if total != 1 else '' }}
+      {% if q %}para "<strong>{{ q }}</strong>"{% endif %}
+      {% if area %}en área "<strong>{{ area }}</strong>"{% endif %}
+      {% if anio %}del año <strong>{{ anio }}</strong>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if docs %}
+      {% for doc in docs %}
+      <div class="card card-doc mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>
+            <i class="bi bi-file-earmark-pdf me-1"></i>
+            {% if doc.area_tematica %}
+            <span class="badge bg-white text-primary" style="font-size:.7rem;">{{ doc.area_tematica }}</span>
+            {% endif %}
+          </span>
+          <span class="text-white-50">{{ doc.anio }}</span>
+        </div>
+        <div class="card-body py-3">
+          <h6 class="fw-bold mb-1" style="color:#003366;">
+            <a href="{{ url_for('ver_documento', doc_id=doc.id) }}"
+               class="text-decoration-none" style="color:#003366;">
+              {{ doc.titulo }}
+            </a>
+          </h6>
+          <p class="text-muted small mb-2">
+            <i class="bi bi-person me-1"></i>{{ doc.autor }}
+            {% if doc.tutor %}
+            · <i class="bi bi-mortarboard me-1"></i>Tutor: {{ doc.tutor }}
+            {% endif %}
+          </p>
+          {% if doc.resumen %}
+          <p class="small text-secondary mb-2" style="line-height:1.5;">
+            {{ doc.resumen[:200] }}{% if doc.resumen|length > 200 %}…{% endif %}
+          </p>
+          {% endif %}
+          {% if doc.palabras_clave %}
+          <div class="mb-2">
+            {% for kw in doc.palabras_clave.split(',')[:5] %}
+            <span class="badge badge-area me-1">{{ kw.strip() }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <div class="card-footer bg-transparent d-flex justify-content-between align-items-center py-2">
+          <div class="small text-muted">
+            <i class="bi bi-download me-1"></i>{{ doc.descargas }} descarga{{ 's' if doc.descargas != 1 else '' }}
+            &nbsp;·&nbsp;
+            <i class="bi bi-hdd me-1"></i>{{ doc.tamano_legible }}
+            &nbsp;·&nbsp;
+            <i class="bi bi-calendar3 me-1"></i>{{ doc.subido_en.strftime('%d/%m/%Y') if doc.subido_en else '—' }}
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('ver_documento', doc_id=doc.id) }}"
+               class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-eye me-1"></i>Ver ficha
+            </a>
+            <a href="{{ url_for('descargar', doc_id=doc.id) }}"
+               class="btn btn-umsa btn-sm">
+              <i class="bi bi-download me-1"></i>Descargar
+            </a>
+            {% if current_user.es_admin %}
+            <form method="POST" action="{{ url_for('eliminar', doc_id=doc.id) }}"
+                  onsubmit="return confirm('¿Eliminar este documento? Esta acción no se puede deshacer.')">
+              <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Paginación -->
+      {% if paginacion.pages > 1 %}
+      <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+          <li class="page-item {% if not paginacion.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('index', pagina=paginacion.prev_num, q=q, area=area, anio=anio) }}">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+          {% for p in paginacion.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+            {% if p %}
+            <li class="page-item {% if p == paginacion.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('index', pagina=p, q=q, area=area, anio=anio) }}">{{ p }}</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+          {% endfor %}
+          <li class="page-item {% if not paginacion.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('index', pagina=paginacion.next_num, q=q, area=area, anio=anio) }}">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      {% endif %}
+
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-search" style="font-size:3rem;color:#c3d8f5;"></i>
+        <h5 class="mt-3 text-muted">No se encontraron documentos</h5>
+        <p class="text-muted small">Prueba con otros términos de búsqueda o elimina los filtros aplicados.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-primary btn-sm">Ver todos</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

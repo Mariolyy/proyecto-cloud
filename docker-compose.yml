@@ -1,0 +1,53 @@
+version: '3.9'
+
+services:
+
+  db:
+    image: postgres:15-alpine
+    container_name: umsa_db
+    restart: always
+    environment:
+      POSTGRES_DB: repositorio_umsa
+      POSTGRES_USER: umsa_user
+      POSTGRES_PASSWORD: umsa_pass_2025
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - umsa_net
+
+  web:
+    build: ./backend
+    container_name: umsa_flask
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://umsa_user:umsa_pass_2025@db:5432/repositorio_umsa
+      SECRET_KEY: clave-secreta-umsa-2025-cambiar-en-produccion
+      UPLOAD_FOLDER: /app/uploads
+    volumes:
+      - uploads_data:/app/uploads
+    networks:
+      - umsa_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: umsa_nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - web
+    networks:
+      - umsa_net
+
+volumes:
+  postgres_data:
+  uploads_data:
+
+networks:
+  umsa_net:
+    driver: bridge
